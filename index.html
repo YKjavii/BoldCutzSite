@@ -4068,7 +4068,7 @@ class Component extends DCLogic {
   isLive() { return /^https?:$/.test(window.location.protocol) && !/\.html$/.test(window.location.pathname) && !/claude|anthropic|localhost/.test(window.location.hostname); }
   route() {
     const h = window.location.hash;
-    if (this.isLive() && /\/shop\/?$/.test(window.location.pathname) && h !== "#/shop") { window.location.href = "/" + h; return; }
+    if (this.isLive() && /\/shop\/?$/.test(window.location.pathname) && h !== "#/shop") { window.location.href = window.location.pathname.replace(/shop\/?$/, "") + h; return; }
     if (h === "#/shop") { this.setState({ view: "shop", menuOpen: false }, () => window.scrollTo(0, 0)); return; }
     const go = () => { const el = h && h.length > 1 && document.getElementById(h.slice(1)); window.scrollTo(0, el ? el.getBoundingClientRect().top + window.scrollY - 70 : 0); };
     if (this.state.view !== "home") this.setState({ view: "home" }, () => requestAnimationFrame(go));
@@ -4489,7 +4489,7 @@ class Component extends DCLogic {
       })(),
       closeBook: () => this.setState({ bookOpen: false, bookLoc: null, bkDate: null, bkTime: null, calErr: "", calOff: 0 }),
       bookChoices: LOCATIONS.map((l) => ({ online: l.book, onlineLabel: l.book.replace(/^https?:\/\//, "").split("?")[0], onlineTrack: "book-online-" + l.key, name: l.name, address: l.address, waLabel: l.waLabel, hours: l.hours, track: "book-pick-" + l.key, pick: () => this.setState({ bookLoc: l.key }) })),
-      shopHref: this.isLive() ? "/shop/" : "#/shop",
+      shopHref: this.isLive() ? window.location.pathname.replace(/shop\/?$/, "").replace(/[^/]*$/, "") + "shop/" : "#/shop",
       loyLocs: LOCATIONS.map((l, i) => ({ key: l.key, name: l.name, first: i === 0 })),
       loySubmit: (e) => {
         e.preventDefault();
